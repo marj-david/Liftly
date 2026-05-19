@@ -1,0 +1,26 @@
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6">Members</h1>
+    <div class="bg-white shadow rounded-lg p-6">
+        <table class="min-w-full table-auto">
+            <thead>
+                <tr>
+                    <th class="px-4 py-2 border-b">Name</th>
+                    <th class="px-4 py-2 border-b">Email</th>
+                    <th class="px-4 py-2 border-b">Membership Plan</th>
+                    <th class="px-4 py-2 border-b">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let member of members">
+                    <td class="px-4 py-2 border-b">{{ member.name }}</td>
+                    <td class="px-4 py-2 border-b">{{ member.email }}</td>
+                    <td class="px-4 py-2 border-b">{{ member.membership?.membershipPlanName || 'N/A' }}</td>
+                    <td class="px-4 py-2 border-b">
+                        <span [ngClass]="{'text-green-500': member.membership && !member.membership.isExpired(), 'text-red-500': !member.membership || member.membership.isExpired()}">
+                            {{ member.membership ? (member.membership.isExpired() ? 'Expired' : 'Active') : 'No Membership' }}
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
