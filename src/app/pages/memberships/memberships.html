@@ -1,1 +1,24 @@
-<p>memberships works!</p>
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6">Membership plans</h1>
+    <div class="bg-white shadow rounded-lg p-6">
+        <table class="min-w-full table-auto">
+            <thead>
+                <tr>
+                    <th class="px-4 py-2 border-b">Name</th>
+                    <th class="px-4 py-2 border-b">Description</th>
+                    <th class="px-4 py-2 border-b">Price</th>
+                    <th class="px-4 py-2 border-b">Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let membership of membershipsList">
+                    <td class="px-4 py-2 border-b">{{ membership.name }}</td>
+                    <td class="px-4 py-2 border-b">{{ membership.description }}</td>
+                    <td class="px-4 py-2 border-b">${{ membership.price}}</td>
+                    <td class="px-4 py-2 border-b">{{ membership.duration }} months</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+

@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import { memberships } from '../../core/data/memberships.data';
+import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-memberships',
@@ -7,5 +10,6 @@ import { Component } from '@angular/core';
   styleUrl: './memberships.scss',
 })
 export class Memberships {
-
+  membershipsList = memberships;
+  tableColumns = ['Name', 'Price', 'Duration (Months)'];
 }

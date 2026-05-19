@@ -11,7 +11,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr *ngFor="let member of members">
+                <tr *ngFor="let member of membersList">
                     <td class="px-4 py-2 border-b">{{ member.name }}</td>
                     <td class="px-4 py-2 border-b">{{ member.email }}</td>
                     <td class="px-4 py-2 border-b">{{ member.membership?.membershipPlanName || 'N/A' }}</td>

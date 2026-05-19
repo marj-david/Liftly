@@ -48,6 +48,54 @@ const jelenaMembership = new UserMembership(
     false
 );
 
+const ivanAttendanceHistory: { date: string; status: 'present' | 'absent' }[] = [
+    { date: '2026-05-01', status: 'present' },
+    { date: '2026-05-02', status: 'absent' },
+    { date: '2026-05-03', status: 'present' }
+];
+
+const ivanPaymentHistory = [
+    { date: '2026-01-15', amount: 29.99 },
+    { date: '2026-02-15', amount: 29.99 },
+    { date: '2026-03-15', amount: 29.99 }
+];
+
+const petarAttendanceHistory: { date: string; status: 'present' | 'absent' }[] = [
+    { date: '2026-05-01', status: 'present' },
+    { date: '2026-05-02', status: 'present' },
+    { date: '2026-05-03', status: 'absent' }
+];
+
+const petarPaymentHistory = [
+    { date: '2026-01-15', amount: 79.99 },
+    { date: '2026-02-15', amount: 79.99 },
+    { date: '2026-03-15', amount: 79.99 }
+];
+
+const davidAttendanceHistory: { date: string; status: 'present' | 'absent' }[] = [
+    { date: '2026-05-01', status: 'absent' },
+    { date: '2026-05-02', status: 'present' },
+    { date: '2026-05-03', status: 'present' }
+];
+
+const davidPaymentHistory = [
+    { date: '2026-01-15', amount: 149.99 },
+    { date: '2026-02-15', amount: 149.99 },
+    { date: '2026-03-15', amount: 149.99 }
+];
+
+const jelenaAttendanceHistory: { date: string; status: 'present' | 'absent' }[] = [
+    { date: '2024-05-01', status: 'present' },
+    { date: '2024-05-02', status: 'present' },
+    { date: '2024-05-03', status: 'absent' }
+];
+
+const jelenaPaymentHistory = [
+    { date: '2024-01-15', amount: 29.99 },
+    { date: '2024-02-15', amount: 29.99 },
+    { date: '2024-03-15', amount: 29.99 }
+];
+
 export const users: User[] = [
     admin,
     new User(3232, 'ivan@gmail.com', '12345', 'Ivan Ivanovic', 'member', true, ivanMembership),
@@ -56,3 +104,12 @@ export const users: User[] = [
     new User(2345, 'jelena@gmail.com', '12345', 'Jelena Jelic', 'member', true, jelenaMembership),
     new User(4567, 'maria@gmail.com', '12345', 'Maria Marić', 'trainer'),
 ];
+
+users[1].attendanceHistory = ivanAttendanceHistory;
+users[1].paymentHistory = ivanPaymentHistory;
+users[2].attendanceHistory = petarAttendanceHistory;
+users[2].paymentHistory = petarPaymentHistory;
+users[3].attendanceHistory = davidAttendanceHistory;
+users[3].paymentHistory = davidPaymentHistory;
+users[4].attendanceHistory = jelenaAttendanceHistory;
+users[4].paymentHistory = jelenaPaymentHistory;
