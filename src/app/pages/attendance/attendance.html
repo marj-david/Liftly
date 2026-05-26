@@ -1,1 +1,120 @@
-<p>attendance works!</p>
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold">Attendance</h1>
+    <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-semibold text-lg border border-blue-200">
+      Currently in Gym: <span class="font-bold text-xl">{{ currentlyInGymCount }}</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Action Section: Search and Check In/Out -->
+    <div class="lg:col-span-1 space-y-6">
+      <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-bold mb-4">Member Search</h2>
+        <div class="relative">
+          <input 
+            type="text" 
+            [(ngModel)]="searchQuery" 
+            placeholder="Search by name..." 
+            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+          <div *ngIf="searchQuery && filteredUsers.length > 0" class="absolute z-10 w-full mt-1 bg-white border rounded-lg shadow-lg max-h-60 overflow-y-auto">
+            <ul class="divide-y divide-gray-200">
+              <li *ngFor="let user of filteredUsers" class="p-3 flex justify-between items-center hover:bg-gray-50">
+                <div>
+                  <p class="font-medium text-gray-800">{{ user.fullName }}</p>
+                  <p class="text-xs text-gray-500">{{ user.email }}</p>
+                </div>
+                <div>
+                  <button 
+                    *ngIf="!user.membership?.isCurrentlyInGym" 
+                    (click)="checkIn(user)"
+                    class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm font-semibold transition-colors">
+                    Check In
+                  </button>
+                  <button 
+                    *ngIf="user.membership?.isCurrentlyInGym" 
+                    (click)="checkOut(user)"
+                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm font-semibold transition-colors">
+                    Check Out
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div *ngIf="searchQuery && filteredUsers.length === 0" class="absolute z-10 w-full mt-1 bg-white border rounded-lg shadow-lg p-4 text-center text-gray-500">
+            No members found matching "{{ searchQuery }}"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Section -->
+    <div class="lg:col-span-2">
+      <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+          <h2 class="text-xl font-bold mb-4 sm:mb-0">Attendance History</h2>
+          
+          <div class="flex space-x-2 bg-gray-100 p-1 rounded-lg">
+            <button 
+              (click)="setFilter('today')" 
+              [ngClass]="{'bg-white shadow text-blue-600': selectedFilter === 'today', 'text-gray-600 hover:bg-gray-200': selectedFilter !== 'today'}"
+              class="px-4 py-1 rounded-md text-sm font-medium transition-all">
+              Today
+            </button>
+            <button 
+              (click)="setFilter('week')" 
+              [ngClass]="{'bg-white shadow text-blue-600': selectedFilter === 'week', 'text-gray-600 hover:bg-gray-200': selectedFilter !== 'week'}"
+              class="px-4 py-1 rounded-md text-sm font-medium transition-all">
+              This Week
+            </button>
+            <button 
+              (click)="setFilter('month')" 
+              [ngClass]="{'bg-white shadow text-blue-600': selectedFilter === 'month', 'text-gray-600 hover:bg-gray-200': selectedFilter !== 'month'}"
+              class="px-4 py-1 rounded-md text-sm font-medium transition-all">
+              This Month
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full table-auto">
+            <thead>
+              <tr class="bg-gray-50 text-gray-600 text-sm uppercase tracking-wider">
+                <th class="px-4 py-3 border-b text-left font-semibold">Name</th>
+                <th class="px-4 py-3 border-b text-left font-semibold">Time In</th>
+                <th class="px-4 py-3 border-b text-left font-semibold">Time Out</th>
+                <th class="px-4 py-3 border-b text-left font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <tr *ngFor="let record of filteredRecords" class="hover:bg-gray-50 transition-colors">
+                <td class="px-4 py-3 font-medium text-gray-800">{{ record.user.fullName }}</td>
+                <td class="px-4 py-3 text-gray-600">{{ record.timeIn | date:'HH:mm' }} <span class="text-xs text-gray-400 block sm:inline">({{ record.timeIn | date:'MMM d' }})</span></td>
+                <td class="px-4 py-3 text-gray-600">
+                  <span *ngIf="record.timeOut">{{ record.timeOut | date:'HH:mm' }} <span class="text-xs text-gray-400 block sm:inline">({{ record.timeOut | date:'MMM d' }})</span></span>
+                  <span *ngIf="!record.timeOut" class="text-gray-400">—</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span 
+                    class="px-2 py-1 text-xs font-semibold rounded-full"
+                    [ngClass]="{
+                      'bg-green-100 text-green-800': record.status === 'Active',
+                      'bg-gray-100 text-gray-800': record.status === 'Completed'
+                    }">
+                    {{ record.status }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="filteredRecords.length === 0">
+                <td colspan="4" class="px-4 py-8 text-center text-gray-500 italic">
+                  No attendance records found for this period.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

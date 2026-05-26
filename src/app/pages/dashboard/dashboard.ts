@@ -120,24 +120,6 @@ import { memberships } from '../../core/data/memberships.data';
                     </div>
                 </div>
             </div>
-
-            <!-- Add Member Button -->
-            <div class="col-span-12">
-                <div class="flex justify-end">
-                    <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
-                        Add Member
-                    </button>
-                </div>
-            </div>
-
-            <!-- Create Membership Button -->
-            <div class="col-span-12">
-                <div class="flex justify-end mt-4">
-                    <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
-                        Create Membership
-                    </button>
-                </div>
-            </div>
         </div>
     `
 })

@@ -1,24 +1,62 @@
 <div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold mb-6">Membership plans</h1>
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Membership plans</h1>
+        <button (click)="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            Add Membership
+        </button>
+    </div>
     <div class="bg-white shadow rounded-lg p-6">
         <table class="min-w-full table-auto">
             <thead>
                 <tr>
-                    <th class="px-4 py-2 border-b">Name</th>
-                    <th class="px-4 py-2 border-b">Description</th>
-                    <th class="px-4 py-2 border-b">Price</th>
-                    <th class="px-4 py-2 border-b">Duration</th>
+                    <th class="px-4 py-2 border-b text-left">Name</th>
+                    <th class="px-4 py-2 border-b text-left">Price</th>
+                    <th class="px-4 py-2 border-b text-left">Duration</th>
+                    <th class="px-4 py-2 border-b text-center">Actions</th>
                 </tr>
             </thead>
             <tbody>
-                <tr *ngFor="let membership of membershipsList">
+                <tr *ngFor="let membership of membershipsList; let i = index">
                     <td class="px-4 py-2 border-b">{{ membership.name }}</td>
-                    <td class="px-4 py-2 border-b">{{ membership.description }}</td>
-                    <td class="px-4 py-2 border-b">${{ membership.price}}</td>
-                    <td class="px-4 py-2 border-b">{{ membership.duration }} months</td>
+                    <td class="px-4 py-2 border-b">${{ membership.price }}</td>
+                    <td class="px-4 py-2 border-b">{{ membership.durationMonths }} months</td>
+                    <td class="px-4 py-2 border-b text-center">
+                        <button (click)="openEditModal(i)" class="text-blue-500 hover:text-blue-700 mx-2 font-semibold">Edit</button>
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
 </div>
 
+<!-- Add/Edit Membership Modal -->
+<div *ngIf="isModalOpen" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center items-center">
+    <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+        <h2 class="text-2xl font-bold mb-4">{{ modalMode === 'add' ? 'Add' : 'Edit' }} Membership</h2>
+        <form [formGroup]="membershipForm" (ngSubmit)="saveMembership()">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="name">Name</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                       id="name" type="text" formControlName="name" placeholder="Plan Name">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="price">Price ($)</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                       id="price" type="number" formControlName="price" placeholder="0.00">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="durationMonths">Duration (Months)</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                       id="durationMonths" type="number" formControlName="durationMonths" placeholder="1">
+            </div>
+            <div class="flex items-center justify-end space-x-4">
+                <button type="button" (click)="closeModal()" class="text-gray-500 hover:text-gray-700 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    Cancel
+                </button>
+                <button type="submit" [disabled]="membershipForm.invalid" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

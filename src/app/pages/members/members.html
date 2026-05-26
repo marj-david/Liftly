@@ -1,26 +1,159 @@
 <div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold mb-6">Members</h1>
-    <div class="bg-white shadow rounded-lg p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Members</h1>
+        <button (click)="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+            Add Member
+        </button>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6 overflow-x-auto">
         <table class="min-w-full table-auto">
             <thead>
                 <tr>
-                    <th class="px-4 py-2 border-b">Name</th>
-                    <th class="px-4 py-2 border-b">Email</th>
-                    <th class="px-4 py-2 border-b">Membership Plan</th>
-                    <th class="px-4 py-2 border-b">Status</th>
+                    <th class="px-4 py-2 border-b text-left">Name</th>
+                    <th class="px-4 py-2 border-b text-left">Email</th>
+                    <th class="px-4 py-2 border-b text-left">Membership Plan</th>
+                    <th class="px-4 py-2 border-b text-left">Expiration Date</th>
+                    <th class="px-4 py-2 border-b text-left">Status</th>
+                    <th class="px-4 py-2 border-b text-center">Actions</th>
                 </tr>
             </thead>
             <tbody>
-                <tr *ngFor="let member of membersList">
-                    <td class="px-4 py-2 border-b">{{ member.name }}</td>
+                <tr *ngFor="let member of membersList; let i = index" 
+                    (click)="viewMemberDetails(member)" 
+                    class="cursor-pointer hover:bg-gray-50 transition-colors">
+                    <td class="px-4 py-2 border-b">{{ member.fullName }}</td>
                     <td class="px-4 py-2 border-b">{{ member.email }}</td>
-                    <td class="px-4 py-2 border-b">{{ member.membership?.membershipPlanName || 'N/A' }}</td>
+                    <td class="px-4 py-2 border-b">{{ member.membership?.membershipPlanId ? 'Plan ' + member.membership?.membershipPlanId : 'N/A' }}</td>
+                    <td class="px-4 py-2 border-b">{{ member.membership?.expirationDate ? (member.membership!.expirationDate | date:'mediumDate') : 'N/A' }}</td>
                     <td class="px-4 py-2 border-b">
-                        <span [ngClass]="{'text-green-500': member.membership && !member.membership.isExpired(), 'text-red-500': !member.membership || member.membership.isExpired()}">
-                            {{ member.membership ? (member.membership.isExpired() ? 'Expired' : 'Active') : 'No Membership' }}
+                        <span [ngClass]="{'text-green-500': member.membership && member.membership.status === 'active', 'text-red-500': !member.membership || member.membership.status !== 'active'}">
+                            {{ member.membership ? (member.membership.status | titlecase) : 'No Membership' }}
                         </span>
+                    </td>
+                    <td class="px-4 py-2 border-b text-center">
+                        <button (click)="openEditModal(i, $event)" class="text-blue-500 hover:text-blue-700 mx-2 font-semibold">Edit</button>
+                        <button (click)="deleteMember(i, $event)" class="text-red-500 hover:text-red-700 mx-2 font-semibold">Delete</button>
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</div>
+
+<!-- Add/Edit Member Modal -->
+<div *ngIf="isAddEditModalOpen" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center items-center">
+    <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+        <h2 class="text-2xl font-bold mb-4">{{ modalMode === 'add' ? 'Add' : 'Edit' }} Member</h2>
+        <form [formGroup]="addMemberForm" (ngSubmit)="saveMember()">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="fullName">Full Name</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                       id="fullName" type="text" formControlName="fullName" placeholder="Full Name">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="email">Email</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                       id="email" type="email" formControlName="email" placeholder="Email">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="membershipPlanId">Membership Plan ID</label>
+                <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                       id="membershipPlanId" type="number" formControlName="membershipPlanId" placeholder="e.g. 1">
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="status">Status</label>
+                <select class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                        id="status" formControlName="status">
+                    <option value="active">Active</option>
+                    <option value="expired">Expired</option>
+                    <option value="paused">Paused</option>
+                </select>
+            </div>
+            <div class="flex items-center justify-end space-x-4">
+                <button type="button" (click)="closeAddEditModal()" class="text-gray-500 hover:text-gray-700 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    Cancel
+                </button>
+                <button type="submit" [disabled]="addMemberForm.invalid" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Member Details Modal -->
+<div *ngIf="isDetailsModalOpen && selectedMember" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center items-center p-4">
+    <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <div>
+                <h2 class="text-2xl font-bold">{{ selectedMember.fullName }}</h2>
+                <p class="text-gray-600">{{ selectedMember.email }}</p>
+            </div>
+            <button (click)="closeDetailsModal()" class="text-gray-500 hover:text-gray-800 text-3xl font-semibold leading-none">&times;</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Membership Details Section -->
+            <div class="bg-gray-50 p-4 rounded border">
+                <h3 class="text-lg font-semibold mb-3 border-b pb-2">Membership Details</h3>
+                <div *ngIf="selectedMember.membership; else noMembership">
+                    <p class="mb-2"><span class="font-medium text-gray-700">Plan ID:</span> {{ selectedMember.membership.membershipPlanId }}</p>
+                    <p class="mb-2"><span class="font-medium text-gray-700">Join Date:</span> {{ selectedMember.membership.joinDate | date }}</p>
+                    <p class="mb-2"><span class="font-medium text-gray-700">Expiration Date:</span> {{ selectedMember.membership.expirationDate | date }}</p>
+                    <p class="mb-2"><span class="font-medium text-gray-700">Status:</span> 
+                        <span [ngClass]="{'text-green-600 font-semibold': selectedMember.membership.status === 'active', 'text-red-600 font-semibold': selectedMember.membership.status !== 'active'}">
+                            {{ selectedMember.membership.status | titlecase }}
+                        </span>
+                    </p>
+                </div>
+                <ng-template #noMembership>
+                    <p class="text-gray-500 italic">No active membership found.</p>
+                </ng-template>
+            </div>
+
+            <!-- Payment History Section -->
+            <div class="bg-gray-50 p-4 rounded border">
+                <h3 class="text-lg font-semibold mb-3 border-b pb-2">Payment History</h3>
+                <div *ngIf="selectedMember.paymentHistory && selectedMember.paymentHistory.length > 0; else noPayments">
+                    <ul class="space-y-2">
+                        <li *ngFor="let payment of selectedMember.paymentHistory" class="flex justify-between items-center bg-white p-2 rounded shadow-sm">
+                            <span class="text-gray-600">{{ payment.date | date }}</span>
+                            <span class="font-medium text-green-600">${{ payment.amount }}</span>
+                        </li>
+                    </ul>
+                </div>
+                <ng-template #noPayments>
+                    <p class="text-gray-500 italic">No payment history available.</p>
+                </ng-template>
+            </div>
+            
+            <!-- Attendance History Section -->
+            <div class="bg-gray-50 p-4 rounded border md:col-span-2">
+                <h3 class="text-lg font-semibold mb-3 border-b pb-2">Recent Attendance</h3>
+                <div *ngIf="selectedMember.attendanceHistory && selectedMember.attendanceHistory.length > 0; else noAttendance">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div *ngFor="let attendance of selectedMember.attendanceHistory" 
+                             class="flex justify-between items-center bg-white p-3 rounded shadow-sm border-l-4"
+                             [ngClass]="attendance.status === 'present' ? 'border-green-500' : 'border-red-500'">
+                            <span class="text-sm text-gray-600">{{ attendance.date | date }}</span>
+                            <span class="text-xs font-bold px-2 py-1 rounded"
+                                  [ngClass]="attendance.status === 'present' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                                {{ attendance.status | uppercase }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <ng-template #noAttendance>
+                    <p class="text-gray-500 italic">No attendance records found.</p>
+                </ng-template>
+            </div>
+        </div>
+        
+        <div class="mt-6 flex justify-end">
+            <button (click)="closeDetailsModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded focus:outline-none">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
