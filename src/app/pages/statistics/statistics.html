@@ -1,1 +1,180 @@
-<p>statistics works!</p>
+<div class="container mx-auto px-4 py-8 max-w-7xl animate-fade-in">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white flex items-center gap-3">
+            <i class="pi pi-chart-bar text-blue-600 text-3xl"></i>
+            Analytics & Statistics
+        </h1>
+        <p class="text-gray-500 dark:text-gray-400 mt-1">Deep-dive insights into gym attendance patterns, member engagement, and revenue analytics.</p>
+    </div>
+
+    <!-- Quick Stats Cards Row -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+        <!-- Stat 1 -->
+        <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Weekly Visits</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span class="text-3xl font-black text-gray-900 dark:text-white">284</span>
+                <span class="text-green-500 text-xs font-bold flex items-center gap-0.5">
+                    <i class="pi pi-arrow-up-right text-[10px]"></i>
+                    +12.4%
+                </span>
+            </div>
+            <span class="text-xs text-gray-400 mt-2 block">vs 252 visits last week</span>
+        </div>
+
+        <!-- Stat 2 -->
+        <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Average Duration</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span class="text-3xl font-black text-gray-900 dark:text-white">74m</span>
+                <span class="text-blue-500 text-xs font-bold flex items-center gap-0.5">
+                    <i class="pi pi-minus text-[10px]"></i>
+                    Stable
+                </span>
+            </div>
+            <span class="text-xs text-gray-400 mt-2 block">Average workout session time</span>
+        </div>
+
+        <!-- Stat 3 -->
+        <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Busiest Hour</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span class="text-3xl font-black text-gray-900 dark:text-white">6:00 PM</span>
+                <span class="text-red-500 text-xs font-bold flex items-center gap-0.5">
+                    <i class="pi pi-bell text-[10px]"></i>
+                    Peak density
+                </span>
+            </div>
+            <span class="text-xs text-gray-400 mt-2 block">Highest density during week</span>
+        </div>
+
+        <!-- Stat 4 -->
+        <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Projected MRR</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span class="text-3xl font-black text-gray-900 dark:text-white">$4,850</span>
+                <span class="text-green-500 text-xs font-bold flex items-center gap-0.5">
+                    <i class="pi pi-arrow-up-right text-[10px]"></i>
+                    +18%
+                </span>
+            </div>
+            <span class="text-xs text-gray-400 mt-2 block">Monthly recurring subscription</span>
+        </div>
+    </div>
+
+    <!-- Main Analytics Grid -->
+    <div class="grid grid-cols-12 gap-8">
+        <!-- 1. Daily Attendance (Line Chart) -->
+        <div class="col-span-12 lg:col-span-8">
+            <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800 h-[400px] flex flex-col justify-between">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Daily Attendance</h3>
+                        <p class="text-xs text-gray-400">Total gym entries comparing this week vs previous week.</p>
+                    </div>
+                    <span class="bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1">
+                        <i class="pi pi-calendar"></i>
+                        Weekly view
+                    </span>
+                </div>
+                <div class="flex-1 min-h-0 relative">
+                    <p-chart *ngIf="attendanceData()" type="line" [data]="attendanceData()" [options]="lineOptions()" class="h-full w-full"></p-chart>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Membership Distribution (Doughnut Chart) -->
+        <div class="col-span-12 lg:col-span-4">
+            <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800 h-[400px] flex flex-col justify-between">
+                <div class="mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Subscription Split</h3>
+                    <p class="text-xs text-gray-400">Distribution of memberships across available plans.</p>
+                </div>
+                <div class="flex-1 min-h-0 relative flex justify-center items-center">
+                    <p-chart *ngIf="membershipData()" type="doughnut" [data]="membershipData()" [options]="doughnutOptions()" class="h-64 w-64"></p-chart>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Attendance by Hour (Bar Chart) -->
+        <div class="col-span-12 lg:col-span-7">
+            <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800 h-[420px] flex flex-col justify-between">
+                <div class="mb-4 flex justify-between items-start">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white">Attendance By Hour</h3>
+                        <p class="text-xs text-gray-400">Hourly attendance distribution showing typical gym busy hours.</p>
+                    </div>
+                </div>
+                <div class="flex-1 min-h-0 relative">
+                    <p-chart *ngIf="hourlyData()" type="bar" [data]="hourlyData()" [options]="barOptions()" class="h-full w-full"></p-chart>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Weekly Traffic Heatmap (CSS Indicators) -->
+        <div class="col-span-12 lg:col-span-5">
+            <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800 h-[420px] flex flex-col justify-between">
+                <div class="mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Weekly Traffic Heatmap</h3>
+                    <p class="text-xs text-gray-400">Average density level on each day throughout the week.</p>
+                </div>
+                
+                <div class="space-y-4 flex-1 flex flex-col justify-center">
+                    <div *ngFor="let item of weeklyHeatmap" class="flex items-center gap-4">
+                        <span class="text-xs font-bold text-gray-500 dark:text-gray-400 w-8">{{ item.day }}</span>
+                        <!-- Custom CSS progress-bar rendering "███████" blocks dynamically and color-coded -->
+                        <div class="flex-1 h-7 bg-gray-50 dark:bg-surface-850 rounded-xl relative overflow-hidden flex items-center px-3 border border-gray-100 dark:border-surface-800">
+                            <!-- Fill background -->
+                            <div class="absolute left-0 top-0 bottom-0 opacity-15 rounded-r-xl transition-all duration-300" 
+                                 [ngClass]="item.colorClass" 
+                                 [style.width.%]="item.percentage"></div>
+                            
+                            <!-- Visual block meters matching requested Mon ███████ output structure -->
+                            <div class="flex gap-0.5 z-10 font-mono tracking-tighter text-xs font-bold" 
+                                 [ngClass]="{
+                                    'text-orange-500': item.percentage === 75 || item.percentage === 80,
+                                    'text-red-500': item.percentage === 90 || item.percentage === 95,
+                                    'text-amber-500': item.percentage === 60,
+                                    'text-green-500': item.percentage === 40,
+                                    'text-emerald-500': item.percentage === 20
+                                 }">
+                                <span *ngFor="let block of [].constructor(item.barCount)">█</span>
+                            </div>
+                            
+                            <!-- Percentage display -->
+                            <span class="ml-auto text-[11px] font-bold text-gray-500 dark:text-gray-400 z-10">{{ item.percentage }}%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Revenue Over Time (Curved Line Chart) -->
+        <div class="col-span-12 lg:col-span-6">
+            <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800 h-[400px] flex flex-col justify-between">
+                <div class="mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Revenue Over Time</h3>
+                    <p class="text-xs text-gray-400">Total recurring monthly subscription payments received.</p>
+                </div>
+                <div class="flex-1 min-h-0 relative">
+                    <p-chart *ngIf="revenueData()" type="line" [data]="revenueData()" [options]="lineOptions()" class="h-full w-full"></p-chart>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Most Active Members (Horizontal Bar) -->
+        <div class="col-span-12 lg:col-span-6">
+            <div class="bg-white dark:bg-surface-900 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-surface-800 h-[400px] flex flex-col justify-between">
+                <div class="mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Most Active Members</h3>
+                    <p class="text-xs text-gray-400">Gym members with the highest total visit logs this month.</p>
+                </div>
+                <div class="flex-1 min-h-0 relative">
+                    <p-chart *ngIf="activeMembersData()" type="bar" [data]="activeMembersData()" [options]="barOptions()" class="h-full w-full"></p-chart>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
